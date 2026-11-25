@@ -2,7 +2,7 @@ mod cell;
 mod grid;
 mod pane;
 mod screen;
-mod no_echo;
+mod input;
 
 pub use cell::{Cell, Color, Style};
 pub use grid::Grid;
