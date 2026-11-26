@@ -6,7 +6,7 @@ use std::{
     os::fd::AsRawFd,
 };
 
-use crate::input::NoEcho;
+use crate::no_echo::NoEcho;
 use crate::pane;
 
 /*****************************************************************************/
