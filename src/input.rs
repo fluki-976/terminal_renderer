@@ -1,5 +1,7 @@
 mod reader;
 use reader::Reader;
+mod decoder;
+use decoder::Decoder;
 
 use std::sync::mpsc::{self, Sender, Receiver};
 
