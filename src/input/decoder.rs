@@ -1,7 +1,3 @@
-#![expect(dead_code, unused_imports)] // WIP: wired up once Input uses the decoder
-
-use std::io::Bytes;
-
 /// Key strokes excepted as actions
 #[derive(PartialEq, Debug)]
 pub(crate) enum Key {

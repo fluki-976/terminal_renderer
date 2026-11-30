@@ -35,7 +35,7 @@ display.setup()?;
 
 let log = display.add_pane(tr::LogPane::new(0, 0, display.columns, display.rows - 1)?);
 display.pane(log).push_line("Hello");
-display.draw()?;
+display.refresh()?;
 
 display.teardown()?;
 ```

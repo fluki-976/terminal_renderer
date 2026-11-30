@@ -6,8 +6,9 @@ use std::{
     os::fd::AsRawFd,
 };
 
-use crate::no_echo::NoEcho;
+use crate::{input::Input, no_echo::NoEcho};
 use crate::pane;
+use crate::input;
 
 /*****************************************************************************/
 /*                                 Screen                                    */
@@ -20,8 +21,12 @@ pub struct Screen {
     pub columns: usize,
     /// Track each pane added to the screen
     pub panes: Vec<Box<dyn pane::Pane>>,
+    /// TODO: Current pane recieving actions
+    //focus_pane: &pane::Pane,
     /// Echo stays off while this is held, set by [`Screen::setup`]
     no_echo: Option<NoEcho>,
+    /// Reads and decodes keys from stdin, polled by [`Screen::refresh`]
+    input: Input,
 }
 
 impl Screen {
@@ -71,19 +76,12 @@ impl Screen {
         any.downcast_mut::<P>().unwrap()
     }
 
-    /// Renders all [`Screen::pane`] inside screen to the terminal
-    /// In order of Pane added to screen
-    pub fn draw(&mut self) -> io::Result<()> {
-        for pane in &mut self.panes {
-            let grid = pane.frame();
-            let grid_string = grid.render_changes();
-
-            /* Print grid to pane & return cursor back to original position */
-            let mut out = io::stdout().lock();
-            write!(out, "\x1b7{}\x1b8", grid_string)?;
-            out.flush()?;
-        }
-        Ok(())
+    /// Reads pending keys, then draws every pane's changes to the terminal
+    ///
+    /// Call once per frame. Waits up to 25 ms for input before drawing
+    pub fn refresh(&mut self) -> io::Result<()> {
+        self.input.read_keys();
+        self.draw()
     }
 
     /// Switches to the alternate screen and clears it
@@ -148,6 +146,22 @@ impl Screen {
         self.rows = lines as usize;
         self.columns = cols as usize;
 
+        Ok(())
+    }
+
+    /// Renders each pane's changes to the terminal, in the order added
+    ///
+    /// Called by [`Screen::refresh`] after input is read
+    fn draw(&mut self) -> io::Result<()> {
+        for pane in &mut self.panes {
+            let grid = pane.frame();
+            let grid_string = grid.render_changes();
+
+            /* Print grid to pane & return cursor back to original position */
+            let mut out = io::stdout().lock();
+            write!(out, "\x1b7{}\x1b8", grid_string)?;
+            out.flush()?;
+        }
         Ok(())
     }
 

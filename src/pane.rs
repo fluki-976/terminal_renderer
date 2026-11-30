@@ -6,6 +6,8 @@ use crate::Grid;
 
 mod history;
 pub use history::LogPane;
+mod prompt;
+pub use prompt::PromptPane;
 
 /*****************************************************************************/
 /*                                 PaneId                                    */
@@ -38,10 +40,10 @@ impl<P> Copy for PaneId<P> {}
 /*                                  Pane                                     */
 /*****************************************************************************/
 pub trait Pane: Any {
-    /// Returns the [`Grid`] holding what this pane should look like now.
+    /// Returns the [`Grid`] holding what this pane should look like now
     ///
-    /// Called by [`Screen::draw`](crate::Screen::draw) once per frame. A pane
-    /// that keeps its content elsewhere, such as [`LogPane`], copies it into
-    /// its grid here before returning it.
+    /// Called by [`Screen::refresh`](crate::Screen::refresh) once per frame. A
+    /// pane that keeps its content elsewhere, such as [`LogPane`], copies it
+    /// into its grid here before returning it
     fn frame(&mut self) -> &mut Grid;
 }

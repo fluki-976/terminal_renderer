@@ -8,3 +8,4 @@ mod no_echo;
 pub use cell::{Cell, Color, Style};
 pub use grid::Grid;
 pub use pane::{LogPane, Pane, PaneId};
+pub use screen::Screen;

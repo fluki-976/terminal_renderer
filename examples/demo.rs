@@ -65,7 +65,7 @@ fn main() -> io::Result<()> {
     }
 
     /* Draw everything buffered to the screen */
-    display.draw()?;
+    display.refresh()?;
 
     /* Simulating Rolling log for scroll tests */
     for i in 101..200 {
@@ -74,7 +74,7 @@ fn main() -> io::Result<()> {
         display.pane(side_pane).push_line(&format!("Over A: {}", i%2));
         display.pane(side_pane).push_line(&format!("Over B: {}", i%4));
         thread::sleep(time::Duration::from_secs(1));
-        display.draw()?;
+        display.refresh()?;
     }
 
     /* Cleanup and hand back screen to user */

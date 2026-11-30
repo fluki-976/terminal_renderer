@@ -3,7 +3,9 @@ use reader::Reader;
 mod decoder;
 use decoder::Decoder;
 
-use std::sync::mpsc::{self, Sender, Receiver};
+use std::{sync::mpsc::{self, Receiver, Sender}, time::Duration};
+
+use crate::input;
 
 
 /*
@@ -22,6 +24,9 @@ Input
 pub(crate) struct Input {
 
     reader: Reader,
+    from_reader: Receiver<Vec<u8>>,
+    decoder: Decoder,
+
     /*
      * active line buffer
      * active cursor position
@@ -38,10 +43,19 @@ impl Input {
         
         Input { 
             reader: Reader::new(std::io::stdin(), to_decoder),
+            from_reader: from_reader,
+            decoder: Decoder::new(),
         }
-
-
     }
+
+    pub(crate) fn read_keys(&mut self) -> Vec<decoder::Key>{
+        let stream = match self.from_reader.recv_timeout(Duration::from_millis(25)) {
+            Ok(bytes) => bytes,
+            Err(_) => { Vec::new() },
+        };
+        self.decoder.feed(&stream)
+    }
+
 
     // new thread for stdin poll
     
@@ -54,9 +68,14 @@ impl Input {
     // scroll_line_history
 }
 
+impl Default for Input {
+    fn default() -> Self {
+        Input::new()
+    }
+}
 
 
-// TODO: move to reader tests
+
 #[cfg(test)]
 mod tests {
     use super::*;
