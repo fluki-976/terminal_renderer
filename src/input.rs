@@ -1,11 +1,11 @@
 mod reader;
 use reader::Reader;
 mod decoder;
-use decoder::Decoder;
+use decoder::Decoder; // private use
+pub(crate) use decoder::Key; // exposed for other modules
 
 use std::{sync::mpsc::{self, Receiver, Sender}, time::Duration};
 
-use crate::input;
 
 
 /*
@@ -13,7 +13,6 @@ Input
   reader:  Reader       // owns the listen thread
   rx:      Receiver<Vec<u8>> // packets from the reader thread
   decoder: Decoder      // holds partial bytes between reads
-  editor:  LineEditor   // buffer, cursor, ready lines, history
 */
 
 
@@ -55,17 +54,6 @@ impl Input {
         };
         self.decoder.feed(&stream)
     }
-
-
-    // new thread for stdin poll
-    
-    // handle stdin value
-    //  Arrows
-    //  del,backspace
-    //  etc...
-
-    // get active line
-    // scroll_line_history
 }
 
 impl Default for Input {
