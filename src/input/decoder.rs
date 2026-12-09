@@ -7,6 +7,7 @@ pub(crate) enum Key {
     Up,
     Down,
     Tab,
+    ShiftTab,
     Enter,
     Esc,
     Delete,
@@ -100,6 +101,9 @@ fn match_key(bytes: &[u8]) -> KeyMatch {
         [0x1b, b'[', b'C', ..] => KeyMatch::Key(Key::Right, 3),
         [0x1b, b'[', b'D', ..] => KeyMatch::Key(Key::Left, 3),
 
+        /* Inverse Actions */
+        [0x1b, b'[', b'Z', ..] => KeyMatch::Key(Key::ShiftTab, 3),
+        
         /* Parial Known Escape Codes */
         [0x1b] | [0x1b, b'['] | [0x1b, b'[', b'3' | b'5' | b'6'] => KeyMatch::Incomplete,
         [0x1b, ..] => KeyMatch::Key(Key::Esc, 1), // unknown sequence or Esc

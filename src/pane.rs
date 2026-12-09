@@ -47,3 +47,17 @@ pub trait Pane: Any {
     /// into its grid here before returning it
     fn frame(&mut self) -> &mut Grid;
 }
+
+
+#[cfg(test)]
+#[derive(Default)]
+pub(crate) struct DummyPane {
+    grid: Grid
+}
+
+#[cfg(test)]
+impl Pane for DummyPane {
+    fn frame(&mut self) -> &mut Grid {
+        &mut self.grid
+    }
+}
